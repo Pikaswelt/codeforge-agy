@@ -1,0 +1,45 @@
+{
+  "name": "codeforge-agy",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Cross-platform Antigravity (agy) multi-account manager, CLI & desktop GUI for Windows and Linux",
+  "author": "Pikaswelt <125045294+Pikaswelt@users.noreply.github.com>",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev:vite": "vite --port=3420 --host=127.0.0.1",
+    "dev": "tauri dev",
+    "build:web": "vite build",
+    "build": "vite build",
+    "tauri": "tauri",
+    "dist": "tauri build",
+    "dist:linux": "tauri build --bundles appimage,deb",
+    "dist:win": "tauri build --bundles nsis",
+    "rust:test": "cargo test --workspace",
+    "rust:check": "cargo check --workspace",
+    "preview": "vite preview",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "~2.12.0",
+    "@tauri-apps/plugin-dialog": "^2.2.0",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/addon-unicode11": "^0.9.0",
+    "@xterm/addon-web-links": "^0.12.0",
+    "@xterm/xterm": "^6.0.0",
+    "lucide-react": "^0.546.0",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.14",
+    "@tauri-apps/cli": "^2.5.0",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.1.16",
+    "@types/react-dom": "^19.1.9",
+    "@vitejs/plugin-react": "^5.0.4",
+    "tailwindcss": "^4.1.14",
+    "typescript": "~5.8.2",
+    "vite": "^8.0.16"
+  }
+}
