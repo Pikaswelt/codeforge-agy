@@ -54,19 +54,24 @@ function formatTokens(n: number): string {
   return String(n);
 }
 
-function PixelMascot() {
+function AntigravityMark() {
   return (
-    <svg width="46" height="36" viewBox="0 0 11 8" className="shrink-0" shapeRendering="crispEdges">
-      <rect x="2" y="0" width="7" height="5" fill="#dc7d5e" />
-      <rect x="1" y="2" width="1" height="2" fill="#dc7d5e" />
-      <rect x="9" y="2" width="1" height="2" fill="#dc7d5e" />
-      <rect x="3" y="2" width="1" height="1" fill="#0c0e13" />
-      <rect x="7" y="2" width="1" height="1" fill="#0c0e13" />
-      <rect x="2" y="5" width="1" height="2" fill="#dc7d5e" />
-      <rect x="4" y="5" width="1" height="2" fill="#dc7d5e" />
-      <rect x="6" y="5" width="1" height="2" fill="#dc7d5e" />
-      <rect x="8" y="5" width="1" height="2" fill="#dc7d5e" />
-    </svg>
+    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-orange-500/30 bg-gradient-to-br from-orange-500/20 via-amber-500/10 to-sky-500/20 shadow-inner">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+        <defs>
+          <linearGradient id="agy-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#fbbf24" />
+            <stop offset="55%" stopColor="#f97316" />
+            <stop offset="100%" stopColor="#38bdf8" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M12 3L20.5 19.5H16.2L12 11.2L7.8 19.5H3.5L12 3Z"
+          fill="url(#agy-grad)"
+        />
+        <circle cx="12" cy="17.5" r="1.8" fill="#f8fafc" />
+      </svg>
+    </div>
   );
 }
 
@@ -406,9 +411,9 @@ export function ChatPane({
         }}
         className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-4"
       >
-        {/* Welcome Banner matching BridgeMind top block */}
+        {/* Welcome Banner */}
         <div className="flex items-center gap-4 rounded-lg border border-white/[0.05] bg-white/[0.015] px-4 py-3">
-          <PixelMascot />
+          <AntigravityMark />
           <div className="min-w-0 font-mono text-xs">
             <div className="flex items-center gap-2">
               <span className="font-semibold text-white">Antigravity CLI</span>

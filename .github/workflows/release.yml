@@ -18,6 +18,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -32,7 +34,8 @@ jobs:
           VERSION=$(node -p "require('./package.json').version")
           mkdir -p dist-release
           EXE=$(find target/release/bundle/nsis -maxdepth 2 -name "*.exe" | head -n 1)
-          cp "$EXE" "dist-release/CodeForge-Setup-${VERSION}-x64.exe"
+          [ -n "$EXE" ] && cp "$EXE" "dist-release/CodeForge-Setup-${VERSION}-x64.exe"
+          cp target/release/codeforge-agy-gui.exe "dist-release/CodeForge-Portable-${VERSION}-x64.exe"
           cp target/release/codeforge.exe "dist-release/codeforge-cli-windows-x86_64.exe"
       - uses: actions/upload-artifact@v4
         with:
@@ -43,6 +46,8 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -73,8 +78,8 @@ jobs:
     needs: [build-windows, build-linux]
     runs-on: ubuntu-latest
     env:
-      TAG: ${{ github.ref_name }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -82,6 +87,6 @@ jobs:
       - name: Create or update release
         run: |
           TAG="${{ inputs.tag || github.ref_name }}"
-          gh release view "$TAG" >/dev/null 2>&1 \
-            || gh release create "$TAG" --title "CodeForge $TAG" --notes "CodeForge Antigravity Account Manager ($TAG) for Windows & Linux."
-          gh release upload "$TAG" artifacts/windows-assets/* artifacts/linux-assets/* --clobber
+          gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1 \
+            || gh release create "$TAG" --repo "$REPO" --title "CodeForge $TAG" --notes "CodeForge Antigravity Account Manager ($TAG) for Windows & Linux."
+          gh release upload "$TAG" artifacts/windows-assets/* artifacts/linux-assets/* --repo "$REPO" --clobber
