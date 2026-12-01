@@ -64,6 +64,11 @@ impl CodeForgePaths {
             self.accounts_root.join(id)
         }
     }
+
+    pub fn chat_history_dir(&self, account_id: &str) -> PathBuf {
+        let dir_name = if account_id == "-" { "_main" } else { account_id };
+        self.codeforge_home.join("chat-history").join(dir_name)
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -79,6 +84,14 @@ pub struct AppSettings {
     pub extra_args: String,
     #[serde(default = "default_shell_pref")]
     pub windows_shell: String, // "wt" | "powershell" | "cmd"
+    #[serde(default)]
+    pub username: String,
+    #[serde(default = "default_model")]
+    pub default_model: String,
+    #[serde(default = "default_effort")]
+    pub default_effort: String,
+    #[serde(default = "default_mode")]
+    pub default_mode: String,
 }
 
 fn default_true() -> bool {
@@ -89,6 +102,18 @@ fn default_shell_pref() -> String {
     "wt".to_string()
 }
 
+fn default_model() -> String {
+    "gemini-4-hydrogen-high".to_string()
+}
+
+fn default_effort() -> String {
+    "high".to_string()
+}
+
+fn default_mode() -> String {
+    "accept-edits".to_string()
+}
+
 impl Default for AppSettings {
     fn default() -> Self {
         Self {
@@ -97,6 +122,10 @@ impl Default for AppSettings {
             dangerous_skip_permissions: true,
             extra_args: String::new(),
             windows_shell: default_shell_pref(),
+            username: String::new(),
+            default_model: default_model(),
+            default_effort: default_effort(),
+            default_mode: default_mode(),
         }
     }
 }

@@ -16,7 +16,7 @@ interface TerminalPaneProps {
   session: GuiSessionInfo;
   bufferStore: TerminalBufferStore;
   active: boolean;
-  isGrid: boolean;
+  canMaximize: boolean;
   maximized: boolean;
   onFocus: () => void;
   onToggleMaximize: () => void;
@@ -28,7 +28,7 @@ export function TerminalPane({
   session,
   bufferStore,
   active,
-  isGrid,
+  canMaximize,
   maximized,
   onFocus,
   onToggleMaximize,
@@ -50,7 +50,7 @@ export function TerminalPane({
       fontFamily: '"JetBrains Mono", "Cascadia Mono", Consolas, monospace',
       scrollback: 5000,
       theme: {
-        background: '#090c12',
+        background: '#090b10',
         foreground: '#e2e8f0',
         cursor: '#f97316',
         selectionBackground: 'rgba(249, 115, 22, 0.28)',
@@ -129,24 +129,24 @@ export function TerminalPane({
         }
       });
     }
-  }, [active, maximized, isGrid, session.sessionId]);
+  }, [active, maximized, canMaximize, session.sessionId]);
 
   return (
     <div
       onMouseDown={onFocus}
-      className={`flex h-full min-h-0 flex-col overflow-hidden rounded-lg border bg-[#090c12] transition-colors ${
-        active ? 'border-orange-500/70' : 'border-slate-800 hover:border-slate-700'
+      className={`flex h-full min-h-0 flex-col overflow-hidden rounded-xl border bg-[#0c0e13] transition-colors ${
+        active ? 'border-white/[0.16]' : 'border-white/[0.07] hover:border-white/[0.12]'
       }`}
     >
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-800/90 bg-[#101520] px-3 py-1.5 text-xs">
+      <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-white/[0.06] bg-[#101218] px-3 text-xs">
         <div className="flex min-w-0 items-center gap-2">
           <TerminalIcon className="h-3.5 w-3.5 shrink-0 text-orange-400" />
-          <span className="truncate font-semibold text-slate-100">{session.accountName}</span>
+          <span className="truncate font-medium text-slate-200">{session.accountName}</span>
           <span
             className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
               session.running
                 ? 'bg-emerald-500/15 text-emerald-300'
-                : 'bg-slate-800 text-slate-400'
+                : 'bg-white/[0.06] text-slate-400'
             }`}
           >
             <span
@@ -154,14 +154,14 @@ export function TerminalPane({
                 session.running ? 'bg-emerald-400' : 'bg-slate-500'
               }`}
             />
-            {session.running ? 'aktiv' : `beendet (${session.exitCode ?? 0})`}
+            {session.running ? 'Terminal' : `beendet (${session.exitCode ?? 0})`}
           </span>
           <span className="hidden truncate text-[11px] text-slate-500 sm:inline">
             {session.cwd}
           </span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1 text-slate-400">
           <button
             type="button"
             onClick={(e) => {
@@ -169,19 +169,19 @@ export function TerminalPane({
               onRestart();
             }}
             title="Neu starten"
-            className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+            className="rounded p-1 hover:bg-white/[0.06] hover:text-slate-100"
           >
             <RotateCw className="h-3.5 w-3.5" />
           </button>
-          {isGrid && (
+          {canMaximize && (
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 onToggleMaximize();
               }}
-              title={maximized ? 'Grid wiederherstellen' : 'Pane vergroessern'}
-              className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+              title={maximized ? 'Wiederherstellen' : 'Maximieren'}
+              className="rounded p-1 hover:bg-white/[0.06] hover:text-slate-100"
             >
               {maximized ? (
                 <Minimize2 className="h-3.5 w-3.5" />
@@ -197,7 +197,7 @@ export function TerminalPane({
               onClose();
             }}
             title="Session schliessen"
-            className="rounded p-1 text-slate-400 hover:bg-red-500/20 hover:text-red-300"
+            className="rounded p-1 hover:bg-red-500/20 hover:text-red-300"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -207,7 +207,7 @@ export function TerminalPane({
       <div
         ref={hostRef}
         onClick={() => termRef.current?.focus()}
-        className="min-h-0 flex-1 overflow-hidden"
+        className="min-h-0 flex-1 overflow-hidden bg-[#090b10]"
       />
     </div>
   );

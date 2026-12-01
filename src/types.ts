@@ -17,7 +17,7 @@ export interface AccountInfo {
   id: string;
   name: string;
   email: string;
-  plan: 'Free' | 'Pro' | 'Pro (Paid)' | string;
+  plan: string;
   isMain: boolean;
   loggedIn: boolean;
   homePath: string;
@@ -37,6 +37,10 @@ export interface AppSettings {
   dangerousSkipPermissions: boolean;
   extraArgs: string;
   windowsShell: string;
+  username: string;
+  defaultModel: string;
+  defaultEffort: string;
+  defaultMode: string;
 }
 
 export interface PathsInfo {
@@ -63,6 +67,73 @@ export interface ExternalSessionInfo {
   panes: number;
 }
 
+export interface AgyModelInfo {
+  id: string;
+  label: string;
+  group: string;
+}
+
+export interface DiffLine {
+  kind: 'context' | 'add' | 'del' | string;
+  lineNo?: number | null;
+  text: string;
+}
+
+export interface ChatToolStep {
+  id: string;
+  name: string;
+  kind: 'read' | 'edit' | 'exec' | 'search' | string;
+  title: string;
+  summary: string;
+  status: 'running' | 'done' | 'error' | string;
+  output: string;
+  diff: DiffLine[];
+}
+
+export interface ChatTurn {
+  id: string;
+  prompt: string;
+  reasoning: string;
+  response: string;
+  tools: ChatToolStep[];
+  status: 'running' | 'done' | 'error' | 'aborted' | string;
+  error?: string | null;
+  model: string;
+  effort: string;
+  mode: string;
+  durationSecs: number;
+  inputTokens: number;
+  outputTokens: number;
+  thinkingTokens: number;
+  createdAt: number;
+}
+
+export interface ConversationSummary {
+  conversationId: string;
+  accountId: string;
+  accountName: string;
+  title: string;
+  preview: string;
+  cwd: string;
+  stepCount: number;
+  updatedAt: number;
+  model: string;
+  source: 'gui' | 'cli' | string;
+}
+
+export interface ConversationDetail {
+  conversationId: string;
+  accountId: string;
+  accountName: string;
+  title: string;
+  cwd: string;
+  model: string;
+  effort: string;
+  mode: string;
+  updatedAt: number;
+  turns: ChatTurn[];
+}
+
 export interface DashboardState {
   accounts: AccountInfo[];
   agy: AgyDiscovery;
@@ -70,6 +141,7 @@ export interface DashboardState {
   paths: PathsInfo;
   guiSessions: GuiSessionInfo[];
   externalSessions: ExternalSessionInfo[];
+  conversations: ConversationSummary[];
 }
 
 export interface PtyDataEvent {
@@ -80,4 +152,10 @@ export interface PtyDataEvent {
 export interface PtyExitEvent {
   sessionId: string;
   code: number;
+}
+
+export interface HeadlessEventPayload {
+  paneId: string;
+  turnId: string;
+  event: Record<string, unknown>;
 }

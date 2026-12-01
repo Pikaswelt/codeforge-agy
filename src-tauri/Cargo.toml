@@ -14,6 +14,7 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 anyhow.workspace = true
+chrono.workspace = true
 codeforge-core = { path = "../crates/codeforge-core" }
 parking_lot.workspace = true
 portable-pty.workspace = true

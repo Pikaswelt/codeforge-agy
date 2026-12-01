@@ -5,7 +5,6 @@ import type { AccountInfo } from '../types';
 export type AccountModalState =
   | { kind: 'add' }
   | { kind: 'rename'; account: AccountInfo }
-  | { kind: 'plan'; account: AccountInfo }
   | { kind: 'logout'; account: AccountInfo }
   | { kind: 'delete'; account: AccountInfo }
   | null;
@@ -15,27 +14,20 @@ interface AccountModalProps {
   onClose: () => void;
   onAdd: (name: string, startNow: boolean) => Promise<void>;
   onRename: (id: string, name: string) => Promise<void>;
-  onSetPlan: (id: string, plan: string) => Promise<void>;
   onLogout: (id: string) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
 }
-
-const PLANS = ['Free', 'Pro', 'Pro (Paid)'] as const;
 
 export function AccountModal({
   modal,
   onClose,
   onAdd,
   onRename,
-  onSetPlan,
   onLogout,
   onDelete,
 }: AccountModalProps) {
   const [text, setText] = useState(modal?.kind === 'rename' ? modal.account.name : '');
   const [startNow, setStartNow] = useState(true);
-  const [selectedPlan, setSelectedPlan] = useState(
-    modal?.kind === 'plan' ? modal.account.plan : 'Free',
-  );
   const [busy, setBusy] = useState(false);
 
   if (!modal) return null;
@@ -48,8 +40,6 @@ export function AccountModal({
         await onAdd(text, startNow);
       } else if (modal.kind === 'rename') {
         await onRename(modal.account.id, text);
-      } else if (modal.kind === 'plan') {
-        await onSetPlan(modal.account.id, selectedPlan);
       } else if (modal.kind === 'logout') {
         await onLogout(modal.account.id);
       } else if (modal.kind === 'delete') {
@@ -62,20 +52,19 @@ export function AccountModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-md rounded-xl border border-slate-800 bg-[#121722] p-5 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
+      <div className="w-full max-w-md rounded-xl border border-white/[0.1] bg-[#101218] p-5 shadow-2xl">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-base font-semibold text-slate-100">
+          <h3 className="text-sm font-semibold text-white">
             {modal.kind === 'add' && 'Neuen Account anlegen'}
             {modal.kind === 'rename' && `Account umbenennen (${modal.account.name})`}
-            {modal.kind === 'plan' && `Plan aendern (${modal.account.name})`}
             {modal.kind === 'logout' && `Abmelden (${modal.account.name})`}
             {modal.kind === 'delete' && `Account loeschen (${modal.account.name})`}
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+            className="rounded p-1 text-slate-400 hover:bg-white/[0.06] hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
@@ -94,7 +83,7 @@ export function AccountModal({
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   placeholder="Account-Name"
-                  className="w-full rounded-lg border border-slate-700 bg-[#0b0e14] px-3 py-2 text-sm text-slate-100 focus:border-orange-500 focus:outline-none"
+                  className="w-full rounded-lg border border-white/[0.1] bg-[#08090c] px-3 py-2 text-sm text-slate-100 focus:border-orange-500 focus:outline-none"
                 />
               </div>
               <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-300">
@@ -118,43 +107,21 @@ export function AccountModal({
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 required
-                className="w-full rounded-lg border border-slate-700 bg-[#0b0e14] px-3 py-2 text-sm text-slate-100 focus:border-orange-500 focus:outline-none"
+                className="w-full rounded-lg border border-white/[0.1] bg-[#08090c] px-3 py-2 text-sm text-slate-100 focus:border-orange-500 focus:outline-none"
               />
             </div>
           )}
 
-          {modal.kind === 'plan' && (
-            <div className="space-y-2">
-              {PLANS.map((plan) => (
-                <button
-                  key={plan}
-                  type="button"
-                  onClick={() => setSelectedPlan(plan)}
-                  className={`flex w-full items-center justify-between rounded-lg border px-3 py-2.5 text-sm transition-colors ${
-                    selectedPlan === plan
-                      ? 'border-orange-500 bg-orange-500/10 text-orange-200'
-                      : 'border-slate-800 bg-[#0b0e14] text-slate-300 hover:border-slate-700'
-                  }`}
-                >
-                  <span>{plan}</span>
-                  {selectedPlan === plan && (
-                    <span className="h-2 w-2 rounded-full bg-orange-400" />
-                  )}
-                </button>
-              ))}
-            </div>
-          )}
-
           {modal.kind === 'logout' && (
-            <p className="text-sm text-slate-300">
+            <p className="text-xs leading-relaxed text-slate-300">
               Nur das gespeicherte OAuth-Token von{' '}
-              <span className="font-semibold text-slate-100">{modal.account.name}</span> wird
+              <span className="font-semibold text-white">{modal.account.name}</span> wird
               geloescht. Der Profil-Ordner und die Einstellungen bleiben erhalten.
             </p>
           )}
 
           {modal.kind === 'delete' && (
-            <p className="text-sm text-slate-300">
+            <p className="text-xs leading-relaxed text-slate-300">
               Der komplette Profil-Ordner von{' '}
               <span className="font-semibold text-red-300">{modal.account.name}</span> inklusive
               gespeichertem Login und Logs wird dauerhaft geloescht.
@@ -165,7 +132,7 @@ export function AccountModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-700 px-3.5 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800"
+              className="rounded-lg border border-white/[0.1] px-3.5 py-2 text-xs font-medium text-slate-300 hover:bg-white/[0.06]"
             >
               Abbrechen
             </button>

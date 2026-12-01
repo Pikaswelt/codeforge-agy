@@ -10,6 +10,7 @@ anyhow.workspace = true
 chrono.workspace = true
 dirs.workspace = true
 regex.workspace = true
+rusqlite.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 which.workspace = true

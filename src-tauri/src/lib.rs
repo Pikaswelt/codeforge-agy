@@ -1,11 +1,15 @@
+mod headless;
 mod pty;
 
 use codeforge_core::{
-    add_account, discover_agy, kill_external_session, list_account_ids, list_accounts,
-    list_external_sessions, logout_account, refresh_all_weekly, refresh_weekly_one,
-    remove_account, rename_account, set_account_plan, start_external_account, start_external_grid,
-    AccountInfo, AccountPlan, AgyDiscovery, AppSettings, CodeForgePaths, ExternalSessionInfo,
+    add_account, delete_conversation, discover_agy, fetch_agy_models, kill_external_session,
+    list_account_ids, list_accounts, list_conversations, list_external_sessions, load_conversation,
+    logout_account, refresh_all_weekly, refresh_weekly_one, remove_account, rename_account,
+    set_account_plan, start_external_account, start_external_grid, AccountInfo, AccountPlan,
+    AgyDiscovery, AgyModelInfo, AppSettings, ChatTurn, CodeForgePaths, ConversationDetail,
+    ConversationSummary, ExternalSessionInfo,
 };
+use headless::HeadlessManager;
 use pty::{GuiPtyManager, GuiSessionInfo};
 use serde::Serialize;
 use std::path::PathBuf;
@@ -14,6 +18,7 @@ use tauri::{AppHandle, State};
 struct AppState {
     paths: CodeForgePaths,
     pty: GuiPtyManager,
+    headless: HeadlessManager,
 }
 
 #[derive(Debug, Serialize)]
@@ -33,6 +38,7 @@ struct DashboardState {
     paths: PathsInfo,
     gui_sessions: Vec<GuiSessionInfo>,
     external_sessions: Vec<ExternalSessionInfo>,
+    conversations: Vec<ConversationSummary>,
 }
 
 fn build_dashboard_state(state: &AppState) -> DashboardState {
@@ -49,6 +55,7 @@ fn build_dashboard_state(state: &AppState) -> DashboardState {
         },
         gui_sessions: state.pty.list(),
         external_sessions: list_external_sessions(),
+        conversations: list_conversations(&state.paths, None),
     }
 }
 
@@ -119,6 +126,84 @@ fn save_settings_cmd(
 ) -> Result<DashboardState, String> {
     settings.save(&state.paths).map_err(|e| e.to_string())?;
     Ok(build_dashboard_state(&state))
+}
+
+#[tauri::command]
+async fn fetch_models_cmd(
+    state: State<'_, AppState>,
+    account_id: String,
+) -> Result<Vec<AgyModelInfo>, String> {
+    let paths = state.paths.clone();
+    let settings = AppSettings::load(&paths);
+    tokio::task::spawn_blocking(move || fetch_agy_models(&paths, Some(&settings.agy_path), &account_id))
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn list_conversations_cmd(
+    state: State<'_, AppState>,
+    account_id: Option<String>,
+) -> Vec<ConversationSummary> {
+    list_conversations(&state.paths, account_id.as_deref())
+}
+
+#[tauri::command]
+fn load_conversation_cmd(
+    state: State<'_, AppState>,
+    account_id: String,
+    conversation_id: String,
+) -> Result<ConversationDetail, String> {
+    load_conversation(&state.paths, &account_id, &conversation_id).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn delete_conversation_cmd(
+    state: State<'_, AppState>,
+    account_id: String,
+    conversation_id: String,
+) -> Result<(), String> {
+    delete_conversation(&state.paths, &account_id, &conversation_id).map_err(|e| e.to_string())
+}
+
+#[allow(clippy::too_many_arguments)]
+#[tauri::command]
+fn start_headless_turn_cmd(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    pane_id: String,
+    account_id: String,
+    cwd: String,
+    prompt: String,
+    model: String,
+    effort: String,
+    mode: String,
+    conversation_id: Option<String>,
+    existing_turns: Option<Vec<ChatTurn>>,
+) -> Result<String, String> {
+    let settings = AppSettings::load(&state.paths);
+    state
+        .headless
+        .start_turn(
+            app,
+            state.paths.clone(),
+            settings,
+            pane_id,
+            account_id,
+            cwd,
+            prompt,
+            model,
+            effort,
+            mode,
+            conversation_id,
+            existing_turns.unwrap_or_default(),
+        )
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn abort_headless_turn_cmd(state: State<'_, AppState>, turn_id: String) -> bool {
+    state.headless.abort(&turn_id)
 }
 
 #[tauri::command]
@@ -255,6 +340,7 @@ pub fn run() {
     let app_state = AppState {
         paths,
         pty: GuiPtyManager::new(),
+        headless: HeadlessManager::new(),
     };
 
     tauri::Builder::default()
@@ -269,6 +355,12 @@ pub fn run() {
             delete_account_cmd,
             refresh_weekly_cmd,
             save_settings_cmd,
+            fetch_models_cmd,
+            list_conversations_cmd,
+            load_conversation_cmd,
+            delete_conversation_cmd,
+            start_headless_turn_cmd,
+            abort_headless_turn_cmd,
             start_pty_session,
             start_pty_grid,
             pty_write,
